@@ -16,6 +16,7 @@
       <a href="#" id="nav-catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Catálogo</a>
       <a href="#equipo" id="nav-hardware"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Mi equipo</a>
       <a href="#simulador" id="nav-simulator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Simulador</a>
+      <a href="#calculadora" id="nav-calc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Calculadora</a>
       <a href="#equipos" id="nav-machines"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Equipos</a>
       <a href="#descarga" id="nav-progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Descarga</a>
       <a href="#fuentes" id="nav-sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h13v-3"/></svg>Fuentes</a>
@@ -114,6 +115,35 @@
         <span id="sim-selection" class="muted small">Marca modelos para generar el comando de copia.</span>
         <code id="sim-command" hidden></code>
         <button type="button" id="sim-copy" disabled>Copiar comando</button>
+      </div>
+    </section>
+
+    <section id="calculator" class="fill" hidden>
+      <div class="calc">
+        <div class="calc-pick">
+          <input type="search" id="calc-search" placeholder="Buscar un modelo" aria-label="Buscar un modelo">
+          <div class="calc-head"><span id="calc-count" class="muted small"></span><button type="button" id="calc-clear">Quitar todo</button></div>
+          <div id="calc-list" class="calc-list"></div>
+        </div>
+        <div class="calc-result">
+          <form id="calc-form" class="calc-controls">
+            <label><span>Contexto y búferes, por modelo <strong id="calc-context-value"></strong></span>
+              <input type="range" id="calc-context" min="0" max="32" step="1" value="2"></label>
+            <label><span>Reserva para sistema y programas <strong id="calc-reserve-value"></strong></span>
+              <input type="range" id="calc-reserve" min="0" max="64" step="1" value="8"></label>
+          </form>
+          <div id="calc-output"></div>
+          <details class="calc-help">
+            <summary>Cómo se lee</summary>
+            <dl>
+              <dt>Peso</dt><dd>Lo que ocupan los archivos del modelo, en GB decimales. Es el único dato medido.</dd>
+              <dt>Contexto y búferes</dt><dd>Memoria para la conversación y el cálculo. Es un supuesto: crece con el contexto que configures y con el modelo.</dd>
+              <dt>Reserva</dt><dd>Lo que dejas libre para el sistema y otros programas. También es un supuesto.</dd>
+              <dt>Varios modelos</dt><dd>Se suman como si estuvieran cargados a la vez.</dd>
+              <dt>Qué no dice</dt><dd>Que quepa en el papel no garantiza que cargue ni indica la velocidad.</dd>
+            </dl>
+          </details>
+        </div>
       </div>
     </section>
 

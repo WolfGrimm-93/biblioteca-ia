@@ -725,8 +725,90 @@ function setupViews() {
 }
 
 // Secciones: hash de la URL, id de la sección e id del botón de navegación.
+// Calculadora: peso de lo elegido + contexto por modelo + reserva, frente a la memoria de cada equipo.
+const calc = { selected: new Set(), machines: null };
+const MEMORY_TIERS = [8, 16, 24, 32, 48, 64, 96, 128, 192, 256, 512];
+const oneDecimal = (value) => `${value.toFixed(1)} GB`;
+
+function renderCalcList() {
+  const text = $("calc-search").value.trim().toLowerCase();
+  const found = models.filter((m) => m.bytes && (!text || `${m.code} ${m.name} ${m.category}`.toLowerCase().includes(text)));
+  $("calc-list").replaceChildren(...found.map((m) => {
+    const row = el("label", null, { class: "calc-option" });
+    const box = el("input", null, { type: "checkbox" });
+    box.checked = calc.selected.has(m.code);
+    box.addEventListener("change", () => { calc.selected[box.checked ? "add" : "delete"](m.code); renderCalc(); });
+    row.append(box, el("span", `${m.code} · ${m.name}`), el("span", gb(m.bytes), { class: "muted small" }));
+    return row;
+  }));
+  if (!found.length) $("calc-list").replaceChildren(el("p", "Ningún modelo coincide.", { class: "muted" }));
+}
+
+function renderCalc() {
+  const chosen = models.filter((m) => calc.selected.has(m.code));
+  const context = Number($("calc-context").value);
+  const reserve = Number($("calc-reserve").value);
+  $("calc-context-value").textContent = `${context} GB`;
+  $("calc-reserve-value").textContent = `${reserve} GB`;
+  $("calc-count").textContent = chosen.length === 1 ? "1 modelo elegido" : `${chosen.length} modelos elegidos`;
+  $("calc-clear").disabled = !chosen.length;
+  if (!chosen.length) {
+    $("calc-output").replaceChildren(el("p", "Marca uno o varios modelos para calcular cuánta memoria necesitan.", { class: "muted" }));
+    return;
+  }
+  const weights = chosen.reduce((sum, m) => sum + m.bytes, 0) / 1e9;
+  const buffers = context * chosen.length;
+  const total = weights + buffers + reserve;
+  const tier = MEMORY_TIERS.find((size) => total <= size);
+  const bar = el("div", null, { class: "calc-bar" });
+  const legend = el("div", null, { class: "calc-legend" });
+  for (const [label, value, kind] of [["Pesos", weights, "weights"], ["Contexto", buffers, "context"], ["Reserva", reserve, "reserve"]]) {
+    const part = el("span", null, { class: kind });
+    part.style.width = `${(value / total) * 100}%`;
+    bar.append(part);
+    const item = el("span");
+    item.append(el("i", null, { class: kind }), `${label}: ${oneDecimal(value)}`);
+    legend.append(item);
+  }
+  const cards = (calc.machines || []).map((machine) => {
+    const vram = machine.unified ? 0 : machine.vram_gb || 0;
+    const free = machine.ram_gb - total;
+    let verdict;
+    // En la GPU no cuenta la reserva: es memoria aparte de la del sistema.
+    if (vram && weights + buffers <= vram) verdict = ["Entero en la GPU", "completo", `Sobran ${oneDecimal(vram - weights - buffers)} de VRAM.`];
+    else if (free >= 0) verdict = ["Cabe en RAM", "completo", `Sobran ${oneDecimal(free)} de RAM.`];
+    else if (free + vram >= 0) verdict = ["Justo (GPU + RAM)", "parcial", "Entra repartido entre la GPU y la RAM."];
+    else verdict = ["No cabe", "no-disponible", `Faltan ${oneDecimal(-(free + vram))}.`];
+    const card = el("div", null, { class: "calc-machine" });
+    const title = el("strong", machine.hostname);
+    if (machine.current) title.append(" ", el("span", "este equipo", { class: "tag" }));
+    card.append(title, el("span", `${num(machine.ram_gb)} GB de RAM${vram ? ` · ${num(vram)} GB de VRAM` : ""}`, { class: "muted small" }),
+      el("span", verdict[0], { class: `tag ${verdict[1]}` }), el("span", verdict[2], { class: "small" }));
+    return card;
+  });
+  const machines = el("div", null, { class: "calc-machines" });
+  machines.append(...cards);
+  $("calc-output").replaceChildren(
+    el("p", "Memoria total estimada", { class: "muted small" }),
+    el("p", oneDecimal(total), { class: "calc-total" }),
+    el("p", tier ? `Un equipo de al menos ${tier} GB.` : "Más que cualquier escalón habitual.", { class: "muted" }),
+    bar, legend,
+    cards.length ? machines : el("p", calc.machines ? "No hay equipos guardados para comparar (hace falta llmfit)." : "Leyendo tus equipos…", { class: "muted small" }));
+}
+
+async function openCalculator() {
+  renderCalcList();
+  renderCalc();
+  try {
+    calc.machines = (await getJson("/api/machines")).machines;
+  } catch {
+    calc.machines = [];
+  }
+  renderCalc();
+}
+
 const VIEWS = [["", "list", "nav-catalog"], ["equipo", "hardware", "nav-hardware"], ["simulador", "simulator", "nav-simulator"],
-  ["equipos", "machines", "nav-machines"], ["descarga", "progress", "nav-progress"], ["fuentes", "sources", "nav-sources"]];
+  ["calculadora", "calculator", "nav-calc"], ["equipos", "machines", "nav-machines"], ["descarga", "progress", "nav-progress"], ["fuentes", "sources", "nav-sources"]];
 
 function route() {
   const slug = decodeURIComponent(location.hash.slice(1));
@@ -741,6 +823,7 @@ function route() {
   if (model) { renderDetail(model); document.querySelector("main").scrollTop = 0; }
   if (current?.[1] === "hardware" && !analyzed) analyze();
   if (current?.[1] === "simulator") openSimulator();
+  if (current?.[1] === "calculator") openCalculator();
   if (current?.[1] === "machines") openMachines();
   if (current?.[1] === "progress") pollProgress();
   if (current?.[1] === "sources") renderSources();
@@ -876,6 +959,10 @@ async function start() {
   showDisk(data.disk);
   $("health-button").addEventListener("click", openHealth);
   $("eject-button").addEventListener("click", openEject);
+  $("calc-search").addEventListener("input", renderCalcList);
+  $("calc-form").addEventListener("input", renderCalc);
+  $("calc-form").addEventListener("submit", (event) => event.preventDefault());
+  $("calc-clear").addEventListener("click", () => { calc.selected.clear(); renderCalcList(); renderCalc(); });
   readHealth().catch(() => {});
   // El espacio cambia mientras se descarga: se refresca cada minuto.
   setInterval(async () => {

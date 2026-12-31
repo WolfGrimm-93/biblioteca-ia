@@ -59,6 +59,7 @@ The temporary folder is `~/.cache/biblioteca-ia` (change it with `BIBLIOTECA_TEM
 | Catálogo | Your models, with search and filters |
 | Mi equipo | What fits on this machine, using llmfit |
 | Simulador | What would fit with other amounts of RAM and VRAM; tick models to get the copy command |
+| Calculadora | Memory needed by one or several models together, against your machines |
 | Equipos | Machines the web page has run on |
 | Descarga | Live progress and speed |
 | Fuentes | Where each model comes from |

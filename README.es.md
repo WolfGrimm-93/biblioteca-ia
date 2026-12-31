@@ -57,6 +57,7 @@ La carpeta temporal es `~/.cache/biblioteca-ia` (se cambia con `BIBLIOTECA_TEMP`
 | Catálogo | Tus modelos, con buscador y filtros |
 | Mi equipo | Qué cabe en este equipo, según llmfit |
 | Simulador | Qué cabría con otra RAM y VRAM; marca modelos y te da el comando para copiarlos |
+| Calculadora | Memoria que necesitan uno o varios modelos juntos, frente a tus equipos |
 | Equipos | Equipos donde se ha ejecutado la web |
 | Descarga | Avance y velocidad en vivo |
 | Fuentes | De dónde sale cada modelo |
