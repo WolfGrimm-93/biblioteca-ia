@@ -1,0 +1,27 @@
+# Compilación y binarios
+/target/
+/dist/
+/bin/
+
+# Contenido de terceros y datos locales: no se publican
+/source/
+/data/
+*.db
+*.db.bak*
+*.db-journal
+*.db-wal
+*.db-shm
+health.json
+/modelos/
+
+# Generados y archivos locales
+INSTRUCCIONES.html
+__pycache__/
+*.log
+.env
+.env.*
+
+# Herramientas y notas ligadas a un catálogo concreto (contienen textos de terceros)
+/tools/
+/INSTRUCCIONES.md
+/PENDIENTES.md

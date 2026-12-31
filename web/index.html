@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca de modelos</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <a class="brand" href="#">
+      <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+      <span class="brand-name">Biblioteca <em>IA</em><small>Tus modelos, sin conexión</small></span>
+    </a>
+    <nav>
+      <a href="#" id="nav-catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Catálogo</a>
+      <a href="#equipo" id="nav-hardware"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Mi equipo</a>
+      <a href="#simulador" id="nav-simulator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Simulador</a>
+      <a href="#equipos" id="nav-machines"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Equipos</a>
+      <a href="#descarga" id="nav-progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Descarga</a>
+      <a href="#fuentes" id="nav-sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h13v-3"/></svg>Fuentes</a>
+    </nav>
+    <div id="side-hardware" hidden>
+      <div id="hw-system"></div>
+      <p id="hw-status" class="muted small"></p>
+    </div>
+    <div class="side-foot">
+      <div class="line"><span>Modelos completos</span><strong id="disk-count">—</strong></div>
+      <progress id="disk-progress" max="1" value="0" aria-label="Modelos completos en el disco"></progress>
+      <div class="line"><span class="with-icon">Disco ocupado
+        <button type="button" id="health-button" title="Salud del disco" aria-label="Ver la salud del disco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></button></span><strong id="disk-used">—</strong></div>
+      <progress id="disk-space" max="1" value="0" aria-label="Espacio ocupado en el disco"></progress>
+      <div class="line"><span id="disk-free"></span></div>
+      <button type="button" id="eject-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l7 9H5zM5 19h14"/></svg>Desconectar disco</button>
+    </div>
+  </aside>
+
+  <main>
+    <section id="list">
+      <div class="hero">
+        <h1>Tus modelos, en un disco</h1>
+        <p id="totals" class="muted">Cargando…</p>
+      </div>
+      <form id="filters">
+        <input type="search" id="search" placeholder="Buscar por nombre, autor o uso">
+        <select id="category"><option value="">Todas las categorías</option></select>
+        <select id="state">
+          <option value="">Cualquier estado</option>
+          <option>completo</option><option>parcial</option><option>pendiente</option><option>no disponible</option>
+        </select>
+        <input type="number" id="memory" min="4" max="512" placeholder="Memoria GB" aria-label="Memoria en GB">
+        <select id="order">
+          <option value="code">Orden del catálogo</option>
+          <option value="small">Más pequeños primero</option>
+          <option value="large">Más grandes primero</option>
+        </select>
+      </form>
+      <p id="count" class="muted small"></p>
+      <div id="cards"></div>
+    </section>
+
+    <article id="detail" class="panel" hidden></article>
+
+    <section id="hardware" hidden>
+      <div class="subtabs">
+        <button type="button" id="tab-all" class="active">Todos los modelos</button>
+        <button type="button" id="tab-own">De tu biblioteca</button>
+      </div>
+      <div id="hw-all">
+        <form id="explorer">
+          <input type="search" name="search" placeholder="Buscar modelo, autor o uso">
+          <input type="search" name="provider" placeholder="Proveedor">
+          <select name="category"><option value="">Todos los usos</option></select>
+          <select name="capability"><option value="">Todas las capacidades</option></select>
+          <select name="fit_level"><option value="">Cualquier encaje</option><option value="Perfect">Perfecto</option><option value="Good">Bueno</option><option value="Marginal">Justo</option></select>
+          <select name="runtime"><option value="">Cualquier motor</option></select>
+        </form>
+        <div id="hw-table"></div>
+        <div class="bar">
+          <p id="hw-count" class="muted small"></p>
+          <div class="pager">
+            <button type="button" id="prev">←</button>
+            <span id="page" class="muted small"></span>
+            <button type="button" id="next">→</button>
+          </div>
+          <label class="muted small">Mostrar
+            <select id="page-size">
+              <option value="50">50</option><option value="100">100</option><option value="250">250</option>
+              <option value="500">500</option><option value="1000">1.000</option><option value="all">Todos</option>
+            </select> por página</label>
+        </div>
+      </div>
+      <div id="hw-own" hidden></div>
+    </section>
+
+    <section id="simulator" class="fill" hidden>
+      <div id="sim-presets" class="chips" aria-label="Equipos predefinidos"></div>
+      <form id="simulation" class="sim-controls">
+        <label><span>RAM <strong id="sim-ram-value"></strong></span>
+          <input type="range" id="sim-ram" min="4" max="512" step="1" value="32"></label>
+        <label><span>VRAM de la GPU <strong id="sim-vram-value"></strong></span>
+          <input type="range" id="sim-vram" min="0" max="192" step="1" value="8"></label>
+        <label class="check"><input type="checkbox" id="sim-unified"> Memoria unificada (Mac, mini PC)</label>
+      </form>
+      <div id="sim-summary" class="summary"></div>
+      <div class="subtabs">
+        <button type="button" id="sim-tab-own" class="active">De tu biblioteca</button>
+        <button type="button" id="sim-tab-fit">Recomendados por llmfit</button>
+        <select id="sim-category"><option value="">Todas las categorías</option></select>
+      </div>
+      <div id="sim-own" class="fill-table"></div>
+      <div id="sim-fit" class="fill-table" hidden></div>
+      <div class="copybar">
+        <span id="sim-selection" class="muted small">Marca modelos para generar el comando de copia.</span>
+        <code id="sim-command" hidden></code>
+        <button type="button" id="sim-copy" disabled>Copiar comando</button>
+      </div>
+    </section>
+
+    <section id="machines" hidden>
+      <div class="hero">
+        <h1>Equipos</h1>
+        <p class="muted">Cada equipo en el que enciendes esta web queda guardado en el disco.</p>
+      </div>
+      <div id="machine-list" class="machine-grid"></div>
+    </section>
+
+    <section id="progress" hidden>
+      <div class="hero">
+        <h1>Descarga</h1>
+        <p id="progress-status" class="muted">Consultando…</p>
+      </div>
+      <div id="progress-summary" class="summary"></div>
+      <progress id="progress-bar" class="wide" max="1" value="0" aria-label="Progreso total"></progress>
+      <div id="progress-active"></div>
+    </section>
+
+    <section id="sources" hidden>
+      <div class="hero">
+        <h1>Fuentes</h1>
+        <p class="muted">De dónde sale cada dato de esta biblioteca.</p>
+      </div>
+      <div class="panel">
+        <h3>Catálogo, descripciones, comandos y notas</h3>
+        <p id="source-sites"></p>
+        <h3>Créditos</h3>
+        <p>La idea y la selección de modelos vienen del catálogo <a href="https://modelos.eriktaveras.com/" rel="noreferrer">modelos.eriktaveras.com</a>, de Erik Taveras.</p>
+        <h3>Archivos de los modelos</h3>
+        <p><a href="https://huggingface.co/" rel="noreferrer">Hugging Face</a>. Cada archivo se comprueba con su sha256. Cada modelo conserva la licencia de su autor.</p>
+        <h3>Análisis de equipo</h3>
+        <p><a href="https://github.com/AlexsJones/llmfit" rel="noreferrer">llmfit</a>, de AlexsJones, licencia MIT.</p>
+      </div>
+      <h2>Modelo por modelo</h2>
+      <p class="muted small">«Localizado» significa que el catálogo no indica el origen y el repositorio se buscó por nombre de archivo: no está confirmado.</p>
+      <div id="source-table"></div>
+    </section>
+  </main>
+
+  <dialog id="model-dialog"></dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
